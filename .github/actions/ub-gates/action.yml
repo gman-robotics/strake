@@ -99,6 +99,10 @@ runs:
         cov_ver="$(awk -F= '$1=="coverage" {print $2; exit}' "${lock}")"
         test -n "${cov_ver}"
         VIRTUAL_ENV="${venv}" uv pip install "coverage==${cov_ver}"
+        tspk="$(awk -F= '$1=="tree_sitter_language_pack" {print $2; exit}' "${lock}")"
+        if [[ -n "${tspk}" ]]; then
+          VIRTUAL_ENV="${venv}" uv pip install "tree-sitter-language-pack==${tspk}"
+        fi
         if [[ -f "${hub}/requirements-dev.txt" ]]; then
           VIRTUAL_ENV="${venv}" uv pip install -r "${hub}/requirements-dev.txt"
         fi
