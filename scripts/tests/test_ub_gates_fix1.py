@@ -634,7 +634,11 @@ class MutatorCoverageTests(unittest.TestCase):
         if with_tests:
             tests = repo / "scripts" / "tests"
             tests.mkdir(parents=True)
-            (tests / "test_noop.py").write_text("import unittest\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        self.assertTrue(True)\n", encoding="utf-8")
+            (tests / "test_noop.py").write_text(
+                "import unittest\n\nclass T(unittest.TestCase):\n"
+                "    def test_ok(self):\n        self.assertTrue(True)\n",
+                encoding="utf-8",
+            )
             _write_exe(
                 bin_dir / "coverage",
                 "#!/usr/bin/env bash\n"
@@ -895,7 +899,10 @@ class PythonLcovOrderTests(unittest.TestCase):
             order = (repo / "ORDER").read_text(encoding="utf-8").splitlines()
             self.assertEqual(order[0], "rust")
             self.assertIn("python", order)
-            self.assertLess(order.index("python"), order.index("crapper --threshold 10 --use-existing-coverage lib/a.py"))
+            self.assertLess(
+                order.index("python"),
+                order.index("crapper --threshold 10 --use-existing-coverage lib/a.py"),
+            )
             self.assertIn("--use-existing-coverage", order[-1])
             lcov = repo / "target" / "coverage" / "python" / "lcov.info"
             self.assertGreater(lcov.stat().st_size, 0)
@@ -1271,7 +1278,8 @@ class CrapperBaseJoinTests(unittest.TestCase):
             )
             _write_exe(
                 bin_dir / "dryer",
-                "#!/usr/bin/env bash\nmkdir -p .metrics\nprintf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
+                "#!/usr/bin/env bash\nmkdir -p .metrics\n"
+                "printf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
             )
             _write_exe(bin_dir / "mutator", "#!/usr/bin/env bash\nexit 0\n")
             span_path = repo / "spans.json"
@@ -1292,11 +1300,13 @@ class CrapperBaseJoinTests(unittest.TestCase):
             self.assertIn("crapper findings strake::body::lower hot crap=40.0", text)
             self.assertNotIn("crapper findings strake::body::check hot", text)
             self.assertIn(
-                "crapper join file=crates/strake/src/body/check.rs name=hot namespace crate::check -> strake::body::check",
+                "crapper join file=crates/strake/src/body/check.rs name=hot "
+                "namespace crate::check -> strake::body::check",
                 text,
             )
             self.assertIn(
-                "crapper join file=crates/strake/src/body/lower.rs name=hot namespace crate::lower -> strake::body::lower",
+                "crapper join file=crates/strake/src/body/lower.rs name=hot "
+                "namespace crate::lower -> strake::body::lower",
                 text,
             )
 
@@ -1459,8 +1469,8 @@ class SeparateCoverageTests(unittest.TestCase):
             self.assertIn("outcome=ran_with_findings", _outcome(Path(tmp)))
             self.assertIn("crapper findings pkg hot", text)
             scores = (Path(tmp) / "crap-log.txt").read_text(encoding="utf-8")
-            base = [line for line in scores.splitlines() if "ub-crap-base" in line][0]
-            head = [line for line in scores.splitlines() if "ub-crap-base" not in line][0]
+            base = next(line for line in scores.splitlines() if "ub-crap-base" in line)
+            head = next(line for line in scores.splitlines() if "ub-crap-base" not in line)
             base_crap = float(base.rsplit("crap=", 1)[1])
             head_crap = float(head.rsplit("crap=", 1)[1])
             self.assertGreater(base_crap, 10.0)
@@ -1488,10 +1498,13 @@ class SeparateCoverageTests(unittest.TestCase):
             )
             _write_exe(
                 bin_dir / "dryer",
-                "#!/usr/bin/env bash\nmkdir -p .metrics\nprintf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
+                "#!/usr/bin/env bash\nmkdir -p .metrics\n"
+                "printf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
             )
             _write_exe(bin_dir / "mutator", "#!/usr/bin/env bash\nexit 0\n")
-            span = [{"namespace": "pkg", "name": "hot", "start_line": 1, "end_line": 2, "path": "lib/hot.py"}]
+            span = [
+                {"namespace": "pkg", "name": "hot", "start_line": 1, "end_line": 2, "path": "lib/hot.py"}
+            ]
             (repo / "spans.json").write_text(json.dumps(span), encoding="utf-8")
             env = _env(
                 bin_dir,
@@ -1533,10 +1546,13 @@ class SeparateCoverageTests(unittest.TestCase):
             )
             _write_exe(
                 bin_dir / "dryer",
-                "#!/usr/bin/env bash\nmkdir -p .metrics\nprintf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
+                "#!/usr/bin/env bash\nmkdir -p .metrics\n"
+                "printf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
             )
             _write_exe(bin_dir / "mutator", "#!/usr/bin/env bash\nexit 0\n")
-            span = [{"namespace": "pkg", "name": "hot", "start_line": 1, "end_line": 2, "path": "lib/hot.py"}]
+            span = [
+                {"namespace": "pkg", "name": "hot", "start_line": 1, "end_line": 2, "path": "lib/hot.py"}
+            ]
             (repo / "spans.json").write_text(json.dumps(span), encoding="utf-8")
             env = _env(
                 bin_dir,
@@ -1578,7 +1594,8 @@ class SeparateCoverageTests(unittest.TestCase):
             )
             _write_exe(
                 bin_dir / "dryer",
-                "#!/usr/bin/env bash\nmkdir -p .metrics\nprintf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
+                "#!/usr/bin/env bash\nmkdir -p .metrics\n"
+                "printf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
             )
             _write_exe(bin_dir / "mutator", "#!/usr/bin/env bash\nexit 0\n")
             (repo / "spans.json").write_text("[]", encoding="utf-8")
