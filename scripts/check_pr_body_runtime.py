@@ -229,6 +229,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _read_body() -> str:
+    """PR_BODY env value, falling back to piped stdin."""
+    body = os.environ.get("PR_BODY", "")
+    if not body and not sys.stdin.isatty():
+        body = sys.stdin.read()
+    return body
+
+
+def _is_exempt(policy: dict, repo: str) -> bool:
+    return repo in (policy.get("exempt_repos") or [])
+
+
 def main(argv: list[str] | None = None) -> int:
     # argparse falls back to sys.argv when given None; programmatic callers get no args.
     args = parse_args([] if argv is None else argv)
@@ -238,13 +250,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error title=PR body runtime::Cannot read budget file {args.budget_file}: {err}")
         return 2
     repo = args.repo if args.repo is not None else default_repo()
-    if repo in (policy.get("exempt_repos") or []):
+    if _is_exempt(policy, repo):
         print(f"PR body runtime: {repo} is exempt (runtime-budget.json)")
         return 0
-    body = os.environ.get("PR_BODY", "")
-    if not body and not sys.stdin.isatty():
-        body = sys.stdin.read()
-    errors = check_body(body, policy=policy, repo=repo, section=args.section)
+    errors = check_body(_read_body(), policy=policy, repo=repo, section=args.section)
     for msg in errors:
         print(f"::error title=PR body runtime::{msg}")
     return 1 if errors else 0

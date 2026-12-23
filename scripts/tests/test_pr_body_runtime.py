@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from unittest.mock import patch
 
 
@@ -247,6 +248,35 @@ class MainCliTests(unittest.TestCase):
             code, out = run_main(body, ["--budget-file", str(path), "--repo", "strake", "--section", EVIDENCE])
         self.assertEqual(code, 1)
         self.assertIn("is over the strake budget 5s", out)
+
+
+class BodySourceTests(unittest.TestCase):
+    def test_pr_body_env_wins_over_stdin(self) -> None:
+        fake_stdin = io.StringIO("stdin body")
+        with patch.dict(os.environ, {"PR_BODY": "env body"}), patch.object(module.sys, "stdin", fake_stdin):
+            self.assertEqual(module._read_body(), "env body")
+            self.assertEqual(fake_stdin.read(), "stdin body")
+
+    def test_empty_pr_body_reads_piped_stdin(self) -> None:
+        with patch.dict(os.environ, {"PR_BODY": ""}), patch.object(module.sys, "stdin", io.StringIO("stdin body")):
+            self.assertEqual(module._read_body(), "stdin body")
+
+    def test_empty_pr_body_with_tty_stdin_stays_empty(self) -> None:
+        fake_stdin = mock.Mock()
+        fake_stdin.isatty.return_value = True
+        with patch.dict(os.environ, {"PR_BODY": ""}), patch.object(module.sys, "stdin", fake_stdin):
+            self.assertEqual(module._read_body(), "")
+        fake_stdin.read.assert_not_called()
+
+
+class ExemptRepoTests(unittest.TestCase):
+    def test_main_exempt_repo_returns_0_with_message(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "budget.json"
+            path.write_text(json.dumps({"exempt_repos": ["strake"]}), encoding="utf-8")
+            code, out = run_main(evidence_body(*PASS_LINES), ["--budget-file", str(path), "--repo", "strake"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "PR body runtime: strake is exempt (runtime-budget.json)\n")
 
 
 class RepoArtifactTests(unittest.TestCase):
