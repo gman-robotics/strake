@@ -654,7 +654,7 @@ mutator_test_command() {
   case "$1" in
     *.py)
       if [[ -d scripts/tests ]]; then
-        printf '%s\n' "python3 -m unittest discover -s scripts/tests"
+        printf '%s\n' "python3 -m unittest discover -f -s scripts/tests"
         return 0
       fi
       ;;

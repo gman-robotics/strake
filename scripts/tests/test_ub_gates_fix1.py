@@ -767,7 +767,8 @@ class MutatorCoverageTests(unittest.TestCase):
             self.assertIn("-m unittest discover -s scripts/tests", coverage_log)
             self.assertIn("lcov --rcfile", coverage_log)
             mutator_log = (repo / "MUTATOR_LOG").read_text(encoding="utf-8")
-            self.assertIn("python3 -m unittest discover -s scripts/tests", mutator_log)
+            self.assertIn("python3 -m unittest discover -f -s scripts/tests", mutator_log)
+            self.assertNotIn("python3 -m unittest discover -s scripts/tests", mutator_log)
             self.assertIn("--use-existing-coverage", mutator_log)
             self.assertNotIn("cargo test --locked", mutator_log)
 
