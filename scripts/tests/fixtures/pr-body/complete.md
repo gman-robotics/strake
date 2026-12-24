@@ -29,3 +29,6 @@ sequence-verifiable-units
 ## Evidence
 
 unittest exit 0
+
+Local test runtime: 12.4s (baseline 11.6s on main 56c89d7)
+Local build runtime: 45.2s (baseline 44.1s on main 56c89d7)

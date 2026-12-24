@@ -83,6 +83,10 @@ inside() {
   cov_ver="$(awk -F= '$1=="coverage" {print $2; exit}' "${lock}")"
   test -n "${cov_ver}"
   VIRTUAL_ENV=/opt/ub/.venv /tmp/uv/uv pip install "coverage==${cov_ver}"
+  tspk="$(awk -F= '$1=="tree_sitter_language_pack" {print $2; exit}' "${lock}")"
+  if [[ -n "${tspk}" ]]; then
+    VIRTUAL_ENV=/opt/ub/.venv /tmp/uv/uv pip install "tree-sitter-language-pack==${tspk}"
+  fi
   if [[ "${UB_GATES_COVERAGE_CMD:-}" == *llvm-cov* ]]; then
     cov_ver="$(awk -F= '$1=="cargo_llvm_cov" {print $2; exit}' "${lock}")"
     test -n "${cov_ver}"

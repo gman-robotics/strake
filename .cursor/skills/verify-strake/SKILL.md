@@ -81,4 +81,4 @@ Both are executable; invoke exactly as shown above from the repository root.
 
 ## Maintenance
 
-After new CLI behavior or `golden/` fixtures ship, update the feature map under `features/` and add cases to `verify.sh` (or a new `scripts/drive-<feature>.sh` if the flow grows). Periodic upkeep: `maintain-verification-skill` (pstack hub).
+After new CLI behavior or `golden/` fixtures ship, update the feature map under `features/` and add cases to `verify.sh` (or a new `scripts/drive-*.sh` if the flow grows). Periodic upkeep: `maintain-verification-skill` (pstack hub).

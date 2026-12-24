@@ -1,0 +1,1 @@
+{"version": 1, "default": {"regression_pct": 25, "test_budget_s": null, "build_budget_s": null}, "repos": {"strake": {"test_budget_s": null, "build_budget_s": null}}}

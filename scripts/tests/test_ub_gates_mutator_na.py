@@ -9,7 +9,6 @@ from pathlib import Path
 
 from test_ub_gates_fix1 import _env, _git, _init_repo, _outcome, _run_ci, _write_exe
 
-
 _PRODUCTION = """fn test_step() -> i32 {
     1
 }
@@ -317,7 +316,8 @@ class MutatorNaTests(unittest.TestCase):
             )
             _write_exe(
                 bin_dir / "dryer",
-                "#!/usr/bin/env bash\nmkdir -p .metrics\nprintf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
+                "#!/usr/bin/env bash\nmkdir -p .metrics\n"
+                "printf '%s\\n' '{:candidates []}' > .metrics/dry.edn\nexit 0\n",
             )
             _write_exe(
                 bin_dir / "mutator",
